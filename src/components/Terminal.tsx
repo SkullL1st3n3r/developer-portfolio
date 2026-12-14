@@ -6,6 +6,7 @@ import type { TerminalEntry } from "@/lib/terminal/types";
 import { executeCommand } from "@/lib/terminal/commands";
 
 export default function Terminal() {
+  const [activeGame, setActiveGame] = useState<ReactNode|null>(null);
     const [inputAnimation,setInputAnimation] = useState(false);
     const [commandHistory, setCommandHistory] = useState<string[]>([]);
     const [historyIndex,setHistoryIndex] = useState(-1); 
@@ -42,6 +43,8 @@ export default function Terminal() {
                   setInput("");
               },
               download: downloadReport,
+              startGame: (Game) => setActiveGame(Game),
+              exitGame: () => setActiveGame(null),
         })
 
         setCommandHistory(prev => [...prev, command]);
@@ -119,6 +122,7 @@ export default function Terminal() {
       }
     }, [history]);
     return (
+      
       <>
       {isClosed ? (
             <button
@@ -220,6 +224,10 @@ export default function Terminal() {
                         isMaximized ? "flex-1" : "max-h-[400px]"
                        }`}
     >
+      {activeGame ? (
+    activeGame
+    ) : (
+    <>
         <p className="mb-2 text-[#78dba9]">
           Welcome to Konrad Koprek's System.
         </p>
@@ -281,7 +289,7 @@ export default function Terminal() {
             className= {`min-w-0 flex-1 bg-transparent text-white outline-none caret-[#78dba9] ${inputAnimation ? "input-history-animation" : ""}`}
           />
         </form>
-
+        </>)}
       </div>
     </section>
         )}

@@ -2,8 +2,9 @@
 import { useEffect, useRef } from "react";
 type PongProps = {
     localMode: boolean;
+    onExit : () => void
 };
-export default function Pong({localMode}: PongProps) {
+export default function Pong({localMode, onExit}: PongProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(()=>{
@@ -13,7 +14,6 @@ export default function Pong({localMode}: PongProps) {
         if(!canvas||!ctx) {
             console.log("missing:",canvas,ctx)
             return;}
-        console.log("Everything here!");
         const width = canvas.width;
         const height = canvas.height;
 
@@ -22,6 +22,18 @@ export default function Pong({localMode}: PongProps) {
         const paddleHeight = 70;
         const paddleSpeed = 360;
         const ballRadius = 7;
+        //Score
+        let leftscore = 0;
+        let rightscore = 0;
+        let gameRunning = true;
+        //Highscore
+        let totalscore = Number(localStorage.getItem("pongScore")??0);
+        let highscore = Number(localStorage.getItem("pongHighscore")??0);
+        //CPU difficulty
+        let aiReactionTimer = 0;
+        const aiReactionDelay = 0.2;
+        let aiTargetY = height/2 - paddleHeight/2;
+
         //SpieleObjekte
         const leftPaddle = {
             x:20,
@@ -38,7 +50,16 @@ export default function Pong({localMode}: PongProps) {
             vx: 260,
             vy: 160,
         };
-        
+        const finishGame = () => {
+            console.log("finished. should store now.")
+            gameRunning = false;
+
+            totalscore = leftscore - rightscore;
+            highscore += totalscore;
+
+            localStorage.setItem("pongScore",String(totalscore));
+            localStorage.setItem("pongHighscore",String(highscore));
+        }
         const keys = new Set<string>();
 
         const handleKeyDown = (event:KeyboardEvent) => {
@@ -47,6 +68,15 @@ export default function Pong({localMode}: PongProps) {
             ){
                 event.preventDefault();
                 keys.add(event.code);
+            }else if (event.code ==="Space"){
+                if(!gameRunning){
+                    gameRunning = true;
+                    leftscore = 0;
+                    rightscore = 0;
+                }
+            }else if (event.code === "Escape"){
+                        event.preventDefault();
+                        onExit();
             }
         };
         const handleKeyUp = (event:KeyboardEvent) => {
@@ -73,6 +103,13 @@ export default function Pong({localMode}: PongProps) {
             ctx.lineTo(width / 2, height);
             ctx.stroke();
             ctx.setLineDash([]);
+            //Score
+            ctx.fillStyle = "#78dba9";
+            ctx.font = "32px monospace";
+            ctx.textAlign = "center";
+
+            ctx.fillText(String(leftscore), width *0.25,45);
+            ctx.fillText(String(rightscore),width *0.75,45);
 
             // Schläger
             ctx.fillStyle = "#78dba9";
@@ -95,6 +132,38 @@ export default function Pong({localMode}: PongProps) {
             ctx.beginPath();
             ctx.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2);
             ctx.fill();
+
+            //Endscreen
+            if(!gameRunning){
+                ctx.fillStyle = "#050a07";
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.fillStyle = "#78dba9";
+                ctx.font = "48px chiller";
+                ctx.textAlign = "center";
+                let endtext:string = "No Winners here!";
+                if(!localMode){
+                    if(rightscore >= 5){
+                        endtext = "CPU won!!!";
+                    }
+                    else if(leftscore>=5){
+                       endtext = "YOU won!!!";
+                    }
+                    else{
+                        endtext ="WHO won???";
+                    }
+                }
+                else{
+                    if(rightscore >= 5){
+                         endtext = "Player 2 won!!!";
+                    }
+                    else if(leftscore>=5){
+                         endtext = "Player 1 won!!!";
+                    }
+                }
+                endtext += "\n Play again ? press 'space' if so!"
+                ctx.fillText(endtext,width *0.5,height *0.5);
+            }
         };
         // Update Game
         const update = (deltaTime: number) =>{
@@ -113,15 +182,21 @@ export default function Pong({localMode}: PongProps) {
                 if (keys.has("ArrowDown")) {
                     rightPaddle.y += paddleSpeed * deltaTime;
                 }
-            } else {
-                const paddleCenter = rightPaddle.y + paddleHeight / 2;
-                const difference = ball.y - paddleCenter;
-                const aiSpeed = 300;
+            }  else {
+                    aiReactionTimer += deltaTime;
 
-                rightPaddle.y +=
-                    Math.sign(difference) *
-                    Math.min(Math.abs(difference), aiSpeed * deltaTime);
-            }
+                    if (aiReactionTimer >= aiReactionDelay) {
+                        aiTargetY = ball.y - paddleHeight / 2;
+                        aiReactionTimer = 0;
+                    }
+
+                    const difference = aiTargetY - rightPaddle.y;
+                    const aiSpeed = 250;
+
+                    rightPaddle.y +=
+                        Math.sign(difference) *
+                        Math.min(Math.abs(difference), aiSpeed * deltaTime);
+                }
             //DO NOT Escape canvas
             leftPaddle.y = Math.max(0,Math.min(height-paddleHeight,leftPaddle.y));
 
@@ -175,12 +250,24 @@ export default function Pong({localMode}: PongProps) {
                     ball.vy = impact *350;
                 }
             // Ball hat das Spielfeld verlassen: neue Runde
-            if (ball.x < -ballRadius || ball.x > width + ballRadius) {
-                const exitedLeft = ball.x < 0;
-
+            if (ball.x < -ballRadius ) {
+                rightscore++;
+                if(rightscore>=5){
+                    finishGame();
+                }
                 ball.x = width / 2;
                 ball.y = height / 2;
-                ball.vx = exitedLeft ? 260 : -260;
+                ball.vx = 260;
+                ball.vy = 160;
+            }
+            else if ( ball.x > width + ballRadius){
+                leftscore++;
+                if(leftscore >= 5){
+                    finishGame();
+                }
+                ball.x = width / 2;
+                ball.y = height / 2;
+                ball.vx = -260;
                 ball.vy = 160;
             }
             
@@ -189,9 +276,13 @@ export default function Pong({localMode}: PongProps) {
             const deltaTime = previousTime
                  ? Math.min((time-previousTime)/1000,0.032)
                  :0;
+
                  previousTime = time;
 
+                 if(gameRunning){
                  update(deltaTime);
+                 }
+
                  draw();
 
                  animationFrame = requestAnimationFrame(gameLoop);

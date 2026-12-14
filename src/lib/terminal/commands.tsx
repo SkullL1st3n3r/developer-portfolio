@@ -69,12 +69,14 @@ const commands: Record<string,TerminalCommand> = {
                       </a></span>
     ],
 
-    pong: (args) => {
+    pong: (args,context) => {
         const localMode = args[0]?.toLowerCase() === "l";
-
-        return [
-            <Pong localMode = {localMode}/>
-        ];
+        
+        context.startGame(
+            <Pong localMode = {localMode}
+                  onExit = {context.exitGame}/>
+        )
+        return null;
 
     },
     clear: (_args, context) => {
@@ -90,7 +92,24 @@ const commands: Record<string,TerminalCommand> = {
             "Download started."
         ];
     },
-    
+    stats: () =>{
+        if (typeof window === "undefined") return [];
+
+        const score = Number(localStorage.getItem("pongScore")??0);
+        const highscore = Number(localStorage.getItem("pongHighscore")??0);
+
+        const formatScore = (value:number) =>
+            `${value >=0 ? "+":"-" }${String(Math.abs(value)).padStart(5,"0")}`;
+
+        return [
+            "┌──────── PONG ─ STATISTICS ────────┐",
+            "|                                   |",
+            `│  CURRENT SCORE:  ${formatScore(score)}           │`,
+            `│  PERSONAL BEST:  ${formatScore(highscore)}           │`,
+            "│                                   │",
+            "└───────────────────────────────────┘",
+        ];
+    }
 
 };
 export function executeCommand(

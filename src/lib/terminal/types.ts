@@ -9,6 +9,8 @@ export type TerminalEntry = {
 export type TerminalContext = {
     clear: () => void;
     download: ()=> void;
+    exitGame: ()=> void;
+    startGame:(Game:ReactNode)=>void;
 };
 
 export type TerminalCommand = (
