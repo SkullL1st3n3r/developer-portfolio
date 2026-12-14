@@ -37,12 +37,130 @@ const commands: Record<string,TerminalCommand> = {
         "Other:     Git, OOP, REST APIs"
     ],
 
-    projects: () => [
-        "Project directory:",
-        "  [YOURE AT] My Personal Portfolio",
-        "  [COMING SOON] Unity Game",
-        "  [PREVIOUS PROJECTS] type 'download' to download experienceReport.pdf"
-    ],
+    projects: (args) => {
+        if(args.length>0){
+            const project =args[0].toLowerCase();
+        
+        switch (project) {
+            case "pong":
+                return [
+                    "",
+                    "PONG",
+                    "==================",
+                    "",
+                    "A real-time 2D implementation of the classic arcade game.",
+                    "",
+                    "TECHNOLOGIES:",
+                    "- TypeScript",
+                    "- React",
+                    "- HTML Canvas",
+                    "",
+                    "FEATURES:",
+                    "- CPU opponent",
+                    "- Local multiplayer",
+                    "- Persistent score system",
+                    "",
+                ];
+            case "skilltree":
+                return [
+                    "",
+                    "SKILL TREE",
+                    "==================",
+                    "",
+                    "A procedural skill tree system developed in Unity.",
+                    "Part of a 2D golf game project.",
+                    "",
+                    "TECHNOLOGIES:",
+                    "- C#",
+                    "- Unity 6",
+                    "",
+                    "FEATURES:",
+                    "- Procedural node generation",
+                    "- Node unlocking system",
+                    "- Skill point management",
+                    "- Visual connections between nodes",
+                    "",
+                    "ARCHITECTURE:",
+                    "- SkillTreeManager",
+                    "- SkillTreeDefinition",
+                    "- SkillNodeView",
+                    "",
+                    "GITHUB:",
+                    "Unity-Multiplayer-Spiele-Entwickler / LetsMakeAGame",
+                    "",
+                ];
+            case "portfolio":
+                return [
+                    "",
+                    "DEVELOPER PORTFOLIO",
+                    "==================",
+                    "",
+                    "A terminal-inspired personal portfolio website.",
+                    "Built to showcase my development skills and projects.",
+                    "",
+                    "TECHNOLOGIES:",
+                    "- Next.js",
+                    "- React",
+                    "- TypeScript",
+                    "- Tailwind CSS",
+                    "",
+                    "FEATURES:",
+                    "- Interactive terminal interface",
+                    "- Custom command system",
+                    "- Integrated Pong game",
+                    "- Local highscore persistence",
+                    "- Project documentation download",
+                    "",
+                    "GITHUB:",
+                    "SkullL1st3n3r / developer-portfolio",
+                    "",
+                ];
+            default:
+                return [
+                    `Unknown project: ${project}`,
+                    "Use 'projects' to see available projects."
+                ];
+            }
+        }
+
+        return [
+       "",
+        "AVAILABLE PROJECTS",
+        "==================",
+        "",
+        <a 
+        href="https://github.com/SkullL1st3n3r/developer-portfolio/tree/main/src/components/games"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[#78dba9] underline">[1] PONG</a>,
+        "     Interactive Canvas Game",
+        "     TypeScript / React",
+        "",
+        <a 
+        href="https://github.com/Unity-Multiplayer-Spiele-Entwickler/LetsMakeAGame/tree/SkillTreeBranch"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[#78dba9] underline">[2] SKILL TREE</a>,
+        "     Procedural Skill Tree System",
+        "     Unity / C#",
+        "",
+        <a 
+        href="https://github.com/SkullL1st3n3r/developer-portfolio" 
+        target="_blank"
+        rel="noopener noreferrer"
+        className ="text-[#78dba9] underline">[3] DEVELOPER PORTFOLIO</a>,
+        "     Terminal-inspired Web Application",
+        "     Next.js / TypeScript",
+        "",
+        "DOCUMENTATION",
+        "==============",
+        "",
+        "[PDF] Erfahrungsbericht",
+        "      Ausbildung projects and experience",
+        "",
+        "Use 'download' to retrieve the PDF.",
+        "",
+    ]},
 //TODO: XING Hinzufügen!!
     contact: () => [
         "Name:\t\tKonrad Jonathan Koprek",
@@ -103,7 +221,7 @@ const commands: Record<string,TerminalCommand> = {
 
         return [
             "┌──────── PONG ─ STATISTICS ────────┐",
-            "|                                   |",
+            "│                                   │",
             `│  CURRENT SCORE:  ${formatScore(score)}           │`,
             `│  PERSONAL BEST:  ${formatScore(highscore)}           │`,
             "│                                   │",

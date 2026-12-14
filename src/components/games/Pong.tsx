@@ -51,7 +51,6 @@ export default function Pong({localMode, onExit}: PongProps) {
             vy: 160,
         };
         const finishGame = () => {
-            console.log("finished. should store now.")
             gameRunning = false;
 
             totalscore = leftscore - rightscore;
