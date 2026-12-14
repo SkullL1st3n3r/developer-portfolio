@@ -5,13 +5,34 @@ import type {TerminalCommand, TerminalContext} from "./types";
 const commands: Record<string,TerminalCommand> = {
 
     help: () => [
-        "Commands you can use:",
-        " help\t\t- Show available commands",
-        " about\t\t- About me",
-        " skills\t\t- My abilities ",
-        " projects\t- My projects",
-        " contact\t- Contact Information",
-        " clear \t\t- clear terminal",
+        "",
+        "AVAILABLE COMMANDS",
+        "========================================",
+        "",
+        "GENERAL",
+        "----------------------------------------",
+        " help       - Show this command list",
+        " about      - About me",
+        " whoami     - Identify current user",
+        " skills     - Display technical skills",
+        " contact    - Contact information",
+        "",
+        "PROJECTS",
+        "----------------------------------------",
+        " projects             - List all projects",
+        " projects <project-name> - project details",
+
+        "",
+        "GAMES",
+        "----------------------------------------",
+        " pong       - Play against CPU",
+        " pong l     - Local 2-player mode",
+        "",
+        "SYSTEM",
+        "----------------------------------------",
+        " clear      - Clear terminal",
+        " download   - Download Erfahrungsbericht.pdf",
+        "",
     ],
 
     whoami: () =>[
@@ -20,13 +41,33 @@ const commands: Record<string,TerminalCommand> = {
     ],
 
     about: () => [
-        "Hello! I'm Konrad Jonathan Koprek,a Software Developer from Germany.",
-        "I completed my apprenticeship in June 2026 and am therefore now a qualified 'Mathematical technical software developer'.",
-        "I'm SAP Certified - Back-End Developer - ABAP Cloud.",
-        "I'm interested in backend development and software architecture.",
-        "I'm also experienced in full-stack development,",
-        "as described in my Erfahrungsbericht.pdf (Type 'download' to download).",
-        "My Areas of interest are mainly software development and game development."
+         "",
+        "USER PROFILE",
+        "========================================",
+        "",
+        "Name:       Konrad Jonathan Koprek",
+        "Location:   Germany",
+        "Occupation: Software Developer",
+        "\n",
+        "EDUCATION",
+        "----------------------------------------",
+        "Mathematical-Technical Software Developer",
+        "Graduated: June 2026",
+        "\n",
+        "CERTIFICATIONS",
+        "----------------------------------------",
+        "SAP Certified - Back-End Developer - ABAP Cloud",
+        "\n",
+        "INTERESTS",
+        "----------------------------------------",
+        "Backend Development",
+        "Software Architecture",
+        "Full-Stack Development",
+        "Game Development",
+        "\n",
+        "For technical skills, use 'skills'.",
+        "For projects, use 'projects'.",
+        "",
     ],
 
     skills: () => [
@@ -132,7 +173,7 @@ const commands: Record<string,TerminalCommand> = {
         href="https://github.com/SkullL1st3n3r/developer-portfolio/tree/main/src/components/games"
         target="_blank"
         rel="noopener noreferrer"
-        className="text-[#78dba9] underline">[1] PONG</a>,
+        className="text-[#78dba9] underline">[1] PONG - 'pong'</a>,
         "     Interactive Canvas Game",
         "     TypeScript / React",
         "",
@@ -140,7 +181,7 @@ const commands: Record<string,TerminalCommand> = {
         href="https://github.com/Unity-Multiplayer-Spiele-Entwickler/LetsMakeAGame/tree/SkillTreeBranch"
         target="_blank"
         rel="noopener noreferrer"
-        className="text-[#78dba9] underline">[2] SKILL TREE</a>,
+        className="text-[#78dba9] underline">[2] SKILL TREE - 'skilltree'</a>,
         "     Procedural Skill Tree System",
         "     Unity / C#",
         "",
@@ -148,7 +189,7 @@ const commands: Record<string,TerminalCommand> = {
         href="https://github.com/SkullL1st3n3r/developer-portfolio" 
         target="_blank"
         rel="noopener noreferrer"
-        className ="text-[#78dba9] underline">[3] DEVELOPER PORTFOLIO</a>,
+        className ="text-[#78dba9] underline">[3] DEVELOPER PORTFOLIO -'portfolio'</a>,
         "     Terminal-inspired Web Application",
         "     Next.js / TypeScript",
         "",
@@ -161,35 +202,72 @@ const commands: Record<string,TerminalCommand> = {
         "Use 'download' to retrieve the PDF.",
         "",
     ]},
-//TODO: XING Hinzufügen!!
-    contact: () => [
-        "Name:\t\tKonrad Jonathan Koprek",
-                    "E-mail:\t\tkoprek130@gmail.com",
-                    <span className="flex gap-4">
-                      <span className="w-21 shrink-0">GitHub:</span>          
-                    <a
-                          href="https://github.com/SkullL1st3n3r"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#78dba9] underline"
-                      >
-                          GitHub
-                      </a></span>,
-                    <span className="flex gap-4">
-                      <span className="w-21 shrink-0">Linked-In:</span>          
-                    <a
-                          href="https://www.linkedin.com/in/konrad-koprek-98b76241b/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#78dba9] underline"
-                      >
-                          LinkedIn
-                      </a></span>
-    ],
+   contact: () => [
+                "",
+                "CONTACT INFORMATION",
+                "========================================",
+                "",
+                "E-MAIL",
+                "----------------------------------------",
+                <a
+                    href="mailto:koprek130@gmail.com"
+                    className="text-[#78dba9] underline"
+                >
+                    koprek130@gmail.com
+                </a>,
+                "\n",
+                "GITHUB",
+                "----------------------------------------",
+                <a
+                    href="https://github.com/SkullL1st3n3r"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#78dba9] underline"
+                >
+                    github.com/SkullL1st3n3r
+                </a>,
+                "\n",
+                "LINKEDIN",
+                "----------------------------------------",
+                <a
+                    href="https://www.linkedin.com/in/konrad-koprek-98b76241b/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#78dba9] underline"
+                >
+                    linkedin.com/in/konrad-koprek-98b76241b
+                </a>,
+                "\n",
+                "XING",
+                "----------------------------------------",
+                <a
+                    href="https://www.xing.com/profile/Konrad_Koprek/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#78dba9] underline"
+                >
+                    xing.com/profile/Konrad_Koprek
+                </a>,
+                "\n",
+                "Feel free to get in touch!",
+                "",
+            ],
 
     pong: (args,context) => {
-        const localMode = args[0]?.toLowerCase() === "l";
-        
+        const mode = args[0]?.toLowerCase();
+
+        if (args.length > 1 || (mode !== undefined && mode !== "l")) {
+
+            return [
+                "Unknown game mode.",
+                "Usage:",
+                " pong   - Play against CPU",
+                " pong l - Local 2-player mode",
+            ];
+        }
+
+        const localMode = mode === "l";
+
         context.startGame(
             <Pong localMode = {localMode}
                   onExit = {context.exitGame}/>
@@ -244,5 +322,11 @@ export function executeCommand(
         ];
     }
 
-    return command(args, context);
+    const result: unknown = command(args, context);
+
+    if (result === null) return null;
+
+    return Array.isArray(result)
+    ? result as ReactNode[]
+    : [result as ReactNode];
 }
