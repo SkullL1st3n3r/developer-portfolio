@@ -1,0 +1,229 @@
+"use client"
+import { useEffect, useRef } from "react";
+type PongProps = {
+    localMode: boolean;
+};
+export default function Pong({localMode}: PongProps) {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    useEffect(()=>{
+        const canvas = canvasRef.current;
+        const ctx = canvas?.getContext("2d");
+
+        if(!canvas||!ctx) {
+            console.log("missing:",canvas,ctx)
+            return;}
+        console.log("Everything here!");
+        const width = canvas.width;
+        const height = canvas.height;
+
+        //Spielekonstanten
+        const paddleWidth = 8;
+        const paddleHeight = 70;
+        const paddleSpeed = 360;
+        const ballRadius = 7;
+        //SpieleObjekte
+        const leftPaddle = {
+            x:20,
+            y: height/2 -paddleHeight/2
+        }
+        const rightPaddle = {
+            x: width - 28,
+            y: height / 2 - paddleHeight / 2,
+        }
+
+        const ball = {
+            x: width / 2,
+            y: height / 2,
+            vx: 260,
+            vy: 160,
+        };
+        
+        const keys = new Set<string>();
+
+        const handleKeyDown = (event:KeyboardEvent) => {
+            if(
+                ["KeyW","KeyS","ArrowUp","ArrowDown"].includes(event.code)
+            ){
+                event.preventDefault();
+                keys.add(event.code);
+            }
+        };
+        const handleKeyUp = (event:KeyboardEvent) => {
+            keys.delete(event.code);
+        };
+        canvas.focus();
+
+        window.addEventListener("keydown",handleKeyDown);
+        window.addEventListener("keyup",handleKeyUp);
+
+        let animationFrame: number;
+        let previousTime = 0;
+
+        //Spielobjekte zeichnen
+        const draw = () => {
+            ctx.fillStyle = "#050a07";
+            ctx.fillRect(0, 0, width, height);
+
+            // Mittellinie
+            ctx.strokeStyle = "#355542";
+            ctx.setLineDash([8, 8]);
+            ctx.beginPath();
+            ctx.moveTo(width / 2, 0);
+            ctx.lineTo(width / 2, height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Schläger
+            ctx.fillStyle = "#78dba9";
+
+            ctx.fillRect(
+                leftPaddle.x,
+                leftPaddle.y,
+                paddleWidth,
+                paddleHeight
+            );
+
+            ctx.fillRect(
+                rightPaddle.x,
+                rightPaddle.y,
+                paddleWidth,
+                paddleHeight
+            );
+
+            // Ball
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2);
+            ctx.fill();
+        };
+        // Update Game
+        const update = (deltaTime: number) =>{
+            if(keys.has("KeyW")) {
+                leftPaddle.y -= paddleSpeed * deltaTime;
+            }
+
+            if (keys.has("KeyS")) {
+                leftPaddle.y += paddleSpeed * deltaTime;
+            }
+              if (localMode) {
+                if (keys.has("ArrowUp")) {
+                    rightPaddle.y -= paddleSpeed * deltaTime;
+                }
+
+                if (keys.has("ArrowDown")) {
+                    rightPaddle.y += paddleSpeed * deltaTime;
+                }
+            } else {
+                const paddleCenter = rightPaddle.y + paddleHeight / 2;
+                const difference = ball.y - paddleCenter;
+                const aiSpeed = 300;
+
+                rightPaddle.y +=
+                    Math.sign(difference) *
+                    Math.min(Math.abs(difference), aiSpeed * deltaTime);
+            }
+            //DO NOT Escape canvas
+            leftPaddle.y = Math.max(0,Math.min(height-paddleHeight,leftPaddle.y));
+
+            rightPaddle.y = Math.max(0,Math.min(height-paddleHeight,rightPaddle.y));
+
+            //Ball movement
+            ball.x += ball.vx * deltaTime;
+            ball.y += ball.vy * deltaTime;
+            //Walls top, bottom
+            if(ball.y- ballRadius <= 0){
+                ball.y = ballRadius;
+                ball.vy = Math.abs(ball.vy);
+            }
+
+            if (ball.y+ballRadius >= height) {
+                ball.y = height- ballRadius;
+                ball.vy = -Math.abs(ball.vy);
+            }
+
+            //kollision mit linken Schläger
+            if(
+                ball.vx<0 &&
+                ball.x-ballRadius <= leftPaddle.x + paddleWidth &&
+                ball.x+ballRadius >= leftPaddle.x &&
+                ball.y+ballRadius >= leftPaddle.y &&
+                ball.y-ballRadius <= leftPaddle.y + paddleHeight
+                ){
+                    ball.x = leftPaddle.x + paddleWidth + ballRadius;
+                    ball.vx = Math.abs(ball.vx);
+
+                    const impact = 
+                                (ball.y -(leftPaddle.y + paddleHeight/2))/
+                                (paddleHeight/2);
+                    ball.vy = impact *350;
+                }
+
+            //kollision mit rechtem Schläger
+            if(
+                ball.vx>0 &&
+                ball.x+ballRadius >= rightPaddle.x &&
+                ball.x-ballRadius <= rightPaddle.x + paddleWidth &&
+                ball.y+ballRadius >= rightPaddle.y &&
+                ball.y-ballRadius <= rightPaddle.y + paddleHeight
+                ){
+                    ball.x = rightPaddle.x - ballRadius;
+                    ball.vx = -Math.abs(ball.vx);
+
+                    const impact = 
+                                (ball.y -(rightPaddle.y + paddleHeight/2))/
+                                (paddleHeight/2);
+                    ball.vy = impact *350;
+                }
+            // Ball hat das Spielfeld verlassen: neue Runde
+            if (ball.x < -ballRadius || ball.x > width + ballRadius) {
+                const exitedLeft = ball.x < 0;
+
+                ball.x = width / 2;
+                ball.y = height / 2;
+                ball.vx = exitedLeft ? 260 : -260;
+                ball.vy = 160;
+            }
+            
+        };
+        const gameLoop = (time:number) =>{
+            const deltaTime = previousTime
+                 ? Math.min((time-previousTime)/1000,0.032)
+                 :0;
+                 previousTime = time;
+
+                 update(deltaTime);
+                 draw();
+
+                 animationFrame = requestAnimationFrame(gameLoop);
+        };
+        animationFrame = requestAnimationFrame(gameLoop);
+
+        return()=>{
+            cancelAnimationFrame(animationFrame);
+            window.removeEventListener("keydown", handleKeyDown);
+            window.removeEventListener("keyup", handleKeyUp);
+        };
+
+    },[localMode]);
+    return(
+        <div className="my-4 rounded-lg border border-[#263c2e] bg-[#141c16] p-4">
+            <div className="mb-3 flex justify-between text-[#78dba9]">
+                <span>PONG</span>
+                <span>{localMode ? "LOCAL 2P" : "VS COMPUTER"}</span>
+            </div>
+
+            <canvas
+                ref={canvasRef}
+                width={800}
+                height={450}
+                tabIndex={0}
+                aria-label="Pong game. Player one uses W and S. Player two uses the arrow keys."
+                className="w-full rounded border border-[#355542] outline-none focus-visible:ring-1 focus-visible:ring-[#78dba9]"
+            />
+            <div className="mt-3 flex justify-between text-xs text-[#82988a]">
+                <span>PLAYER 1: W / S</span>
+                <span>{localMode ? "PLAYER 2: ↑ / ↓" : "OPPONENT: CPU"}</span>
+            </div>
+        </div>
+    );
+}

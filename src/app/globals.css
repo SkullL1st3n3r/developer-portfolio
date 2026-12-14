@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #151e18;
+  --foreground: #e0ebe3;
+  --terminal-green: #8fffc0;
+}
+
+*{
+  box-sizing: border-box;
+}
+
+html{
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin:0;
+  background:var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-mono), monospace;
+}
+
+::selection{
+  background: #285d40;
+  color:#ffffff;
+}
+@keyframes terminal-entry {
+  from{
+    opacity : 0;
+    transform: translateY(8px);
+  }
+  to{
+    opacity : 1;
+    transform: translateY(0);
+  }
+}
+.terminal-entry {
+  animation: terminal-entry 250ms ease-out;
+}
+@keyframes input-history {
+    0% {
+        background-color: rgba(120, 219, 169, 0.2);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+.input-history-animation {
+    animation: input-history 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .terminal-entry {
+        animation: none;
+    }
+    .input-history-animation {
+        animation: none;
+    }
+    .terminal-open,
+    .terminal-minimize{
+      animation:none;
+    }
+}
+
+/* Firefox */
+.terminal-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #355542 #141c16;
+}
+
+/* Chrome, Edge, Safari */
+.terminal-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.terminal-scrollbar::-webkit-scrollbar-track {
+    background: #141c16;
+    border-radius: 8px;
+}
+
+.terminal-scrollbar::-webkit-scrollbar-thumb {
+    background: #355542;
+    border-radius: 8px;
+    border: 2px solid #141c16;
+}
+
+.terminal-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #78dba9;
+}
+@keyframes terminal-open {
+  from{
+    opacity:0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to{
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes terminal-minimize {
+  from{
+    opacity:1;
+    transform:scale(1);
+  }
+  to{
+    opacity:0;
+    transform:scale(0.85) translateY(30px);
+  }
+}
+.terminal-open {
+  animation: terminal-open 250ms ease-out;
+}
+.terminal-minimize{
+  animation: terminal-minimize 200ms ease-in forwards;
+}
+
