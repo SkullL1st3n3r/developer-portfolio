@@ -1,0 +1,28 @@
+### GET -Status
+GET http://192.168.2.174:3000/api/health
+
+### POST - gültig
+POST http://192.168.2.174:3000/api/health
+Content-Type: application/json
+
+{
+    "player": "KON",
+    "score": 5
+}
+
+### POST - falscher DatenTyp
+POST http://192.168.2.174:3000/api/health
+Content-Type: application/json
+
+{
+    "player": "KON",
+    "score": "5"
+}
+
+### POST - KEIN Objekt
+POST http://192.168.2.174:3000/api/health
+Content-Type: application/json
+
+{
+    "score":5
+}
