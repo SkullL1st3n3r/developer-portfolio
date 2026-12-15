@@ -1,10 +1,12 @@
 "use client"
 import { useEffect, useRef } from "react";
+import type {Difficulty} from "../../lib/terminal/types"
 type PongProps = {
     localMode: boolean;
+    difficulty:Difficulty;
     onExit : () => void
 };
-export default function Pong({localMode, onExit}: PongProps) {
+export default function Pong({localMode,difficulty, onExit}: PongProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(()=>{
@@ -30,10 +32,27 @@ export default function Pong({localMode, onExit}: PongProps) {
         let totalscore = Number(localStorage.getItem("pongScore")??0);
         let highscore = Number(localStorage.getItem("pongHighscore")??0);
         //CPU difficulty
+        const difficultySettings = {
+            easy: {
+                aiSpeed: 180,
+                reactionDelay: 0.35,
+                accuracy: 60
+            },
+            normal:{
+                aiSpeed:250,
+                reactionDelay: 0.2,
+                accuracy: 20
+            },
+            hard:{
+                aiSpeed:290,
+                reactionDelay: 0.14,
+                accuracy: 65
+            }
+        }
         let aiReactionTimer = 0;
-        const aiReactionDelay = 0.2;
-        let aiTargetY = height/2 - paddleHeight/2;
-
+        const settings = difficultySettings[difficulty];
+        let aiTargetY = height / 2 - paddleHeight / 2;
+        let aiError = (Math.random() * 2 - 1) * settings.accuracy;
         //SpieleObjekte
         const leftPaddle = {
             x:20,
@@ -164,6 +183,33 @@ export default function Pong({localMode, onExit}: PongProps) {
                 ctx.fillText(endtext,width *0.5,height *0.5);
             }
         };
+        //AiError
+        const resetAiError = () => {
+            aiError = (Math.random() * 2 - 1) * settings.accuracy;
+        };
+       //predict Ball at rightpaddle 
+        const predictBallY = () => {
+            if (ball.vx <= 0) return height / 2;
+
+            const timeToPaddle =
+                (rightPaddle.x - ballRadius - ball.x) / ball.vx;
+
+            let predictedY = ball.y + ball.vy * timeToPaddle;
+
+            const minY = ballRadius;
+            const maxY = height - ballRadius;
+
+            // Wandreflexionen berücksichtigen
+            while (predictedY < minY || predictedY > maxY) {
+                if (predictedY < minY) {
+                    predictedY = minY + (minY - predictedY);
+                } else {
+                    predictedY = maxY - (predictedY - maxY);
+                }
+            }
+
+            return predictedY;
+            };
         // Update Game
         const update = (deltaTime: number) =>{
             if(keys.has("KeyW")) {
@@ -184,8 +230,21 @@ export default function Pong({localMode, onExit}: PongProps) {
             }  else {
                     aiReactionTimer += deltaTime;
 
-                    if (aiReactionTimer >= aiReactionDelay) {
-                        aiTargetY = ball.y - paddleHeight / 2;
+                    if (aiReactionTimer >= settings.reactionDelay) {
+
+                        const targetBallY =
+                            difficulty === "hard"
+                                ? predictBallY()
+                                : ball.y;
+
+                        aiTargetY = Math.max(
+                            0,
+                            Math.min(
+                                height - paddleHeight,
+                                targetBallY - paddleHeight / 2 + aiError
+                            )
+                        );
+
                         aiReactionTimer = 0;
                     }
 
@@ -258,6 +317,7 @@ export default function Pong({localMode, onExit}: PongProps) {
                 ball.y = height / 2;
                 ball.vx = 260;
                 ball.vy = 160;
+                resetAiError();
             }
             else if ( ball.x > width + ballRadius){
                 leftscore++;
@@ -268,6 +328,7 @@ export default function Pong({localMode, onExit}: PongProps) {
                 ball.y = height / 2;
                 ball.vx = -260;
                 ball.vy = 160;
+                resetAiError();
             }
             
         };
@@ -298,8 +359,9 @@ export default function Pong({localMode, onExit}: PongProps) {
     return(
         <div className="my-4 rounded-lg border border-[#263c2e] bg-[#141c16] p-4">
             <div className="mb-3 flex justify-between text-[#78dba9]">
+                <span>press 'esc' to stop the game</span>
                 <span>PONG</span>
-                <span>{localMode ? "LOCAL 2P" : "VS COMPUTER"}</span>
+                <span>{localMode ? "LOCAL 2P" : "VS COMPUTER"}{`[${localMode?difficulty.toUpperCase():"LOCAL"}]`}</span>
             </div>
 
             <canvas

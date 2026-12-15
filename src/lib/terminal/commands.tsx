@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Pong from "@/components/games/Pong";
-import type {TerminalCommand, TerminalContext} from "./types";
+import type {Difficulty, TerminalCommand, TerminalContext} from "./types";
 
 const commands: Record<string,TerminalCommand> = {
 
@@ -25,8 +25,9 @@ const commands: Record<string,TerminalCommand> = {
         "",
         "GAMES",
         "----------------------------------------",
-        " pong       - Play against CPU",
-        " pong l     - Local 2-player mode",
+        " pong              - Play against CPU",
+        " pong <difficulty> - Available: easy, normal, hard",
+        " pong l            - Local 2-player mode",
         "",
         "SYSTEM",
         "----------------------------------------",
@@ -90,14 +91,15 @@ const commands: Record<string,TerminalCommand> = {
                     "==================",
                     "",
                     "A real-time 2D implementation of the classic arcade game.",
-                    "",
+                    "\n",
                     "TECHNOLOGIES:",
                     "- TypeScript",
                     "- React",
                     "- HTML Canvas",
-                    "",
+                    "\n",
                     "FEATURES:",
-                    "- CPU opponent",
+                    "- CPU opponent with 3 difficulty levels",
+                    "- Predictive AI on Hard difficulty",
                     "- Local multiplayer",
                     "- Persistent score system",
                     "",
@@ -255,21 +257,33 @@ const commands: Record<string,TerminalCommand> = {
 
     pong: (args,context) => {
         const mode = args[0]?.toLowerCase();
-
-        if (args.length > 1 || (mode !== undefined && mode !== "l")) {
+        
+        if (args.length > 1 ) {
 
             return [
-                "Unknown game mode.",
+                "Invalid arguments.",
                 "Usage:",
-                " pong   - Play against CPU",
-                " pong l - Local 2-player mode",
+                " pong [easy|normal|hard OR pong l",
+                " pong l"
             ];
         }
 
         const localMode = mode === "l";
 
+        const difficulties: Difficulty[] = ["easy", "normal", "hard"];
+
+        if (mode !== "l"&&mode!==undefined && !difficulties.includes(mode as Difficulty)) {
+            return [
+                `Unknown difficulty: ${mode}`,
+                "Available difficulties: easy, normal, hard"
+            ];
+        }
+
+        const difficulty: Difficulty = (mode as Difficulty | undefined) ?? "normal";
+
         context.startGame(
             <Pong localMode = {localMode}
+                  difficulty={difficulty}
                   onExit = {context.exitGame}/>
         )
         return null;

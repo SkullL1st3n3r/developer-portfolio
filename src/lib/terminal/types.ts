@@ -6,6 +6,8 @@ export type TerminalEntry = {
     output:ReactNode[];
 };
 
+export type Difficulty = "easy"|"normal"|"hard";
+
 export type TerminalContext = {
     clear: () => void;
     download: ()=> void;
