@@ -87,10 +87,12 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             highscore += totalscore;
             localStorage.setItem("pongScore",String(totalscore));
             try{
+                if(leftscore>rightscore){
                 await submitHighscore({
                     player: initials.join(""),
                     score: highscore
                 });
+            }
             } catch(error){
                 console.error("Highscore-Übertragung fehlgeschlagen:", error);
             }
@@ -108,9 +110,9 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             }else if (event.code ==="Space"){
                 if(!gameRunning){
                     gameRunning = true;
+                    setSessionMatch(prev => prev+1);
                     leftscore = 0;
                     rightscore = 0;
-                    setSessionMatch(prev => prev+1);
                 }
             }else if (event.code === "Escape"){
                         event.preventDefault();
