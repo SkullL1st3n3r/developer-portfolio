@@ -64,6 +64,9 @@ body {
     .terminal-minimize{
       animation:none;
     }
+    .arcade-cursor{
+      animation:none;
+    }
 }
 
 /* Firefox */
@@ -111,10 +114,24 @@ body {
     transform:scale(0.85) translateY(30px);
   }
 }
+@keyframes arcade-cursor {
+    0%, 49% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0;
+    }
+}
+.arcade-cursor {
+    display:none;
+    animation: arcade-cursor 1s steps(1) infinite;
+}
 .terminal-open {
   animation: terminal-open 250ms ease-out;
 }
 .terminal-minimize{
   animation: terminal-minimize 200ms ease-in forwards;
 }
-
+.arcade-input:focus + .arcade-cursor {
+    display: inline;
+}

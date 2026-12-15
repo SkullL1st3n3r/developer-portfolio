@@ -1,6 +1,7 @@
 "use client"
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {Difficulty} from "../../lib/terminal/types"
+import { submitHighscore } from "@/lib/api/highscore-client";
 type PongProps = {
     localMode: boolean;
     difficulty:Difficulty;
@@ -8,7 +9,14 @@ type PongProps = {
 };
 export default function Pong({localMode,difficulty, onExit}: PongProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-
+    const inputRefs =  useRef<(HTMLInputElement|null)[]>([]);
+    const [initials,setInitials] = useState(["","",""]);
+    const [sessionMatch, setSessionMatch] = useState(0);
+    useEffect(() => {
+    if (sessionMatch === 0) {
+        inputRefs.current[0]?.focus();
+    }
+}, [sessionMatch]);
     useEffect(()=>{
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext("2d");
@@ -28,9 +36,10 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
         let leftscore = 0;
         let rightscore = 0;
         let gameRunning = true;
+        let finishingGame = false;
         //Highscore
         let totalscore = Number(localStorage.getItem("pongScore")??0);
-        let highscore = Number(localStorage.getItem("pongHighscore")??0);
+        let highscore = 0;
         //CPU difficulty
         const difficultySettings = {
             easy: {
@@ -69,14 +78,24 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             vx: 260,
             vy: 160,
         };
-        const finishGame = () => {
+        const finishGame = async () => {
+            if(finishingGame) return;
+            finishingGame = true;
             gameRunning = false;
 
             totalscore = leftscore - rightscore;
             highscore += totalscore;
-
             localStorage.setItem("pongScore",String(totalscore));
-            localStorage.setItem("pongHighscore",String(highscore));
+            try{
+                await submitHighscore({
+                    player: initials.join(""),
+                    score: highscore
+                });
+            } catch(error){
+                console.error("Highscore-Übertragung fehlgeschlagen:", error);
+            }
+
+            finishingGame = false;
         }
         const keys = new Set<string>();
 
@@ -91,6 +110,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                     gameRunning = true;
                     leftscore = 0;
                     rightscore = 0;
+                    setSessionMatch(prev => prev+1);
                 }
             }else if (event.code === "Escape"){
                         event.preventDefault();
@@ -355,8 +375,42 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             window.removeEventListener("keyup", handleKeyUp);
         };
 
-    },[localMode]);
-    return(
+    },[localMode,sessionMatch]);
+    return(<div>{sessionMatch ===0 &&(<div className="flex gap-2 justify-center">
+                                    {initials.map((letter, index) => (
+                                        <input
+                                            key={index}
+                                            ref = {(element) =>{
+                                                inputRefs.current[index] = element;
+                                            }}
+                                            type="text"
+                                            maxLength={1}
+                                            value={letter}
+                                            onKeyDown={(e) => {
+                                                            if (e.key === "Enter" && initials.join("").length === 3) {
+                                                                setSessionMatch(prev => prev+1);
+                                                            }
+                                                        }}
+                                            onChange={(e) => {
+                                                const value = e.target.value
+                                                    .toUpperCase()
+                                                    .replace(/[^A-Z]/g, "");
+
+                                                const updated = [...initials];
+                                                updated[index] = value;
+                                                setInitials(updated);
+                                                if (value && index < 2) {
+                                                    inputRefs.current[index + 1]?.focus();
+                                                }
+                                            }}
+                                            className="arcade-input w-12 h-14 text-center text-2xl font-mono
+                                                    bg-[#07120D] text-[#78DBA9]
+                                                    border-2 border-[#78DBA9] rounded-sm
+                                                    focus:outline-none focus:animate-pulse focus:shadow-[0_0_12px_#78DBA9]"
+                                        />
+                                    ))}
+                                </div>)}
+        {sessionMatch >0 &&(
         <div className="my-4 rounded-lg border border-[#263c2e] bg-[#141c16] p-4">
             <div className="mb-3 flex justify-between text-[#78dba9]">
                 <span>press 'esc' to stop the game</span>
@@ -376,6 +430,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                 <span>PLAYER 1: W / S</span>
                 <span>{localMode ? "PLAYER 2: ↑ / ↓" : "OPPONENT: CPU"}</span>
             </div>
+        </div>)}
         </div>
     );
 }

@@ -6,8 +6,8 @@ POST http://192.168.2.174:3000/api/health
 Content-Type: application/json
 
 {
-    "player": "KON",
-    "score": 5
+    "player": "MAX",
+    "score": 11
 }
 
 ### POST - falscher DatenTyp
@@ -16,7 +16,7 @@ Content-Type: application/json
 
 {
     "player": "KON",
-    "score": "5"
+    "score": "20"
 }
 
 ### POST - KEIN Objekt
