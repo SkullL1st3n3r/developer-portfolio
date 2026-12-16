@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+@import "@fontsource/dseg7-classic/400.css";
 :root {
   color-scheme: dark;
   --background: #151e18;
@@ -93,6 +93,9 @@ body {
 
 .terminal-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #78dba9;
+}
+.digital-font {
+    font-family: "DSEG7 Classic", monospace;
 }
 @keyframes terminal-open {
   from{

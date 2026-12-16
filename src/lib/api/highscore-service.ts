@@ -1,30 +1,33 @@
 import type { PongHighscore } from "./types";
-const highscores: PongHighscore[] = [
-    { player: "KON", score: 15 },
-    { player: "MAX", score: 8 },
-    { player: "CPU", score: 5 }
-];
+import db from "../db";
 
 export function processHighscore(
     highscore: PongHighscore
 ){
-    const index = highscores.findIndex(
-        entry => entry.player === highscore.player
-    );
+    const existing = db.prepare(`
+        SELECT score FROM highscores
+        WHERE player = ?
+        `).get(highscore.player)as { score: number }|undefined;
 
-    if (index === -1) {
-        highscores.push(highscore);
-    } else {
-        if (highscore.score > highscores[index].score) {
-            highscores[index].score = highscore.score;
-        }
+    if(!existing) {
+        db.prepare(`
+            INSERT INTO highscores (player, score)
+            VALUES(?, ?)
+            `).run(highscore.player, highscore.score);
+    }else if (highscore.score > existing.score) {
+        db.prepare(`
+            UPDATE highscores
+            SET score = ?
+            WHERE player = ?
+            `).run(highscore.score, highscore.player)
     }
-
-    highscores.sort((a, b) => b.score - a.score);
-
-    return highscores;
+    
+    return getHighscores();
 }
 
 export function getHighscores() {
-    return highscores;
+    return db.prepare(`
+        SELECT player, score FROM highscores
+        ORDER BY score DESC
+        `).all() as PongHighscore[];
 }

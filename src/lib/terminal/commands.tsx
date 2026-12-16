@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import Pong from "@/components/games/Pong";
+import Guestbook from "@/components/displays/guestbook";
+import HighscoreBoard from "@/components/displays/highscoreBoard";
+import HireMe from "@/components/displays/HireMe";
 import type {Difficulty, TerminalCommand, TerminalContext} from "./types";
 
 const commands: Record<string,TerminalCommand> = {
@@ -8,7 +11,7 @@ const commands: Record<string,TerminalCommand> = {
         "",
         "AVAILABLE COMMANDS",
         "========================================",
-        "",
+        "\n",
         "GENERAL",
         "----------------------------------------",
         " help       - Show this command list",
@@ -16,19 +19,20 @@ const commands: Record<string,TerminalCommand> = {
         " whoami     - Identify current user",
         " skills     - Display technical skills",
         " contact    - Contact information",
-        "",
+        " guestbook  - View and sign the guestbook",
+        "\n",
         "PROJECTS",
         "----------------------------------------",
         " projects             - List all projects",
         " projects <project-name> - project details",
 
-        "",
+        "\n",
         "GAMES",
         "----------------------------------------",
         " pong              - Play against CPU",
         " pong <difficulty> - Available: easy, normal, hard",
         " pong l            - Local 2-player mode",
-        "",
+        "\n",
         "SYSTEM",
         "----------------------------------------",
         " clear      - Clear terminal",
@@ -302,23 +306,27 @@ const commands: Record<string,TerminalCommand> = {
             "Download started."
         ];
     },
-    stats: () =>{
-        if (typeof window === "undefined") return [];
-
-        const score = Number(localStorage.getItem("pongScore")??0);
-        const highscore = Number(localStorage.getItem("pongHighscore")??0);
-
-        const formatScore = (value:number) =>
-            `${value >=0 ? "+":"-" }${String(Math.abs(value)).padStart(5,"0")}`;
-
-        return [
-            "┌──────── PONG ─ STATISTICS ────────┐",
-            "│                                   │",
-            `│  CURRENT SCORE:  ${formatScore(score)}           │`,
-            `│  PERSONAL BEST:  ${formatScore(highscore)}           │`,
-            "│                                   │",
-            "└───────────────────────────────────┘",
-        ];
+    stats: () =>[
+       <HighscoreBoard/>
+    ],
+    guestbook: () =>[
+        <Guestbook mode="view"/>
+    ],
+    sign: () => [
+        <Guestbook mode = "sign"/>
+    ],
+    sudo: (args) => {
+        if(args.length !==1 || args[0]!== "hire-me"){
+            return [
+                "sudo: command not recognized",
+                "Usage: sudo [command] "
+            ];
+        }else {
+            return [
+                <HireMe />
+            ]
+        }
+        
     }
 
 };

@@ -1,8 +1,7 @@
 ### GET -Status
-GET http://192.168.2.174:3000/api/health
-
+GET http://192.168.2.174:3000/api/highscores
 ### POST - gültig
-POST http://192.168.2.174:3000/api/health
+POST http://192.168.2.174:3000/api/highscores
 Content-Type: application/json
 
 {
@@ -25,4 +24,14 @@ Content-Type: application/json
 
 {
     "score":5
+}
+
+### Guestbook POST
+POST http://localhost:3000/api/guestbook
+Content-Type: application/json
+
+{
+    "name": "Konrad",
+    "message": "Mein erster Gästebucheintrag!",
+    "favorite_game": "Pong"
 }

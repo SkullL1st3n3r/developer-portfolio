@@ -1,11 +1,11 @@
 import {isPongHighscore} from "@/lib/api/validators";
 import {getHighscores, processHighscore } from "@/lib/api/highscore-service";
+import db from "@/lib/db";
 
 export async function GET(){
-    return Response.json({
-        status: "online",
-        highscores: getHighscores()
-    });
+    const highscores = getHighscores();
+
+        return Response.json(highscores);
 }
 
 export async function POST(request: Request) {

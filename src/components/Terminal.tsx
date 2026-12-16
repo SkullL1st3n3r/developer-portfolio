@@ -68,6 +68,17 @@ export default function Terminal() {
     }
 
     function handleKeyDown(event: KeyboardEvent<HTMLInputElement>){
+      
+        const target = event.target as HTMLElement;
+
+        if (
+            target instanceof HTMLInputElement ||
+            target instanceof HTMLTextAreaElement ||
+            target instanceof HTMLSelectElement
+        ) {
+            return;
+        }
+
         if(event.key ==="ArrowUp"){
           event.preventDefault();
 
@@ -162,7 +173,19 @@ export default function Terminal() {
                     setIsClosing(false);
                   }
                 }}   
-             onClick={()=> inputRef.current?.focus()}
+             onClick={(event)=>{ 
+                  const target = event.target as HTMLElement;
+
+                  if (
+                      target instanceof HTMLInputElement ||
+                      target instanceof HTMLTextAreaElement ||
+                      target instanceof HTMLSelectElement ||
+                      target instanceof HTMLButtonElement
+                  ) {
+                      return;
+                  }
+                  inputRef.current?.focus()
+                }}
              className={`overflow-hidden border border-[#263c2e] bg-[#0d130f] shadow-2xl shadow-black/50 transition-all duration-300 ${
               isMaximized
                   ? "fixed inset-3 z-50 flex flex-col rounded-xl"

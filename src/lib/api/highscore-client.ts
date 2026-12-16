@@ -1,5 +1,15 @@
 import { PongHighscore } from "./types";
 
+export async function getHighscores(): Promise<PongHighscore[]> {
+    const response = await fetch("/api/highscores");
+
+    if (!response.ok) {
+        throw new Error("Highscores konnten nicht geladen werden.");
+    }
+
+    return await response.json();
+}
+
 export async function submitHighscore(highscore: PongHighscore) {
     
     const response = await fetch("/api/highscores",{

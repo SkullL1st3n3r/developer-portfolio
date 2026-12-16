@@ -12,6 +12,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
     const inputRefs =  useRef<(HTMLInputElement|null)[]>([]);
     const [initials,setInitials] = useState(["","",""]);
     const [sessionMatch, setSessionMatch] = useState(0);
+    const [highscore,setHighscore] = useState(0);
     useEffect(() => {
     if (sessionMatch === 0) {
         inputRefs.current[0]?.focus();
@@ -38,8 +39,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
         let gameRunning = true;
         let finishingGame = false;
         //Highscore
-        let totalscore = Number(localStorage.getItem("pongScore")??0);
-        let highscore = 0;
+        let totalscore = 0;
         //CPU difficulty
         const difficultySettings = {
             easy: {
@@ -84,15 +84,16 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             gameRunning = false;
 
             totalscore = leftscore - rightscore;
-            highscore += totalscore;
+
+            const newHighscore = highscore + totalscore;
+            setHighscore(prev => newHighscore);
+            console.log("highscore:",newHighscore);
             localStorage.setItem("pongScore",String(totalscore));
             try{
-                if(leftscore>rightscore){
                 await submitHighscore({
                     player: initials.join(""),
-                    score: highscore
+                    score: newHighscore
                 });
-            }
             } catch(error){
                 console.error("Highscore-Übertragung fehlgeschlagen:", error);
             }
@@ -417,7 +418,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             <div className="mb-3 flex justify-between text-[#78dba9]">
                 <span>press 'esc' to stop the game</span>
                 <span>PONG</span>
-                <span>{localMode ? "LOCAL 2P" : "VS COMPUTER"}{`[${localMode?difficulty.toUpperCase():"LOCAL"}]`}</span>
+                <span>{localMode ? "LOCAL 2P" : "VS COMPUTER"}{`[${localMode?"LOCAL":difficulty.toUpperCase()}]`}</span>
             </div>
 
             <canvas
