@@ -309,12 +309,28 @@ const commands: Record<string,TerminalCommand> = {
     stats: () =>[
        <HighscoreBoard/>
     ],
-    guestbook: () =>[
-        <Guestbook mode="view"/>
-    ],
-    sign: () => [
-        <Guestbook mode = "sign"/>
-    ],
+    guestbook: (args) => {
+        if (args.length !== 1) {
+            return [
+                "Invalid arguments.",
+                "Usage: guestbook <view|sign>"
+            ];
+        }
+
+        switch (args[0].toLowerCase()) {
+            case "view":
+                return [<Guestbook mode="view" />];
+
+            case "sign":
+                return [<Guestbook mode="sign" />];
+
+            default:
+                return [
+                    `guestbook: command not recognized: ${args[0]}`,
+                    "Usage: guestbook <view|sign>"
+                ];
+        }
+    },
     sudo: (args) => {
         if(args.length !==1 || args[0]!== "hire-me"){
             return [
