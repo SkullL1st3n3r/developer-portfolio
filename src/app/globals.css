@@ -138,3 +138,12 @@ body {
 .arcade-input:focus + .arcade-cursor {
     display: inline;
 }
+.touch-controls {
+    display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .touch-controls {
+        display: grid;
+    }
+}

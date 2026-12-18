@@ -10,6 +10,14 @@ type PongProps = {
 export default function Pong({localMode,difficulty, onExit}: PongProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const inputRefs =  useRef<(HTMLInputElement|null)[]>([]);
+
+    const touchControls = useRef({
+    leftUp: false,
+    leftDown: false,
+    rightUp: false,
+    rightDown: false
+    });
+
     const [initials,setInitials] = useState(["","",""]);
     const [sessionMatch, setSessionMatch] = useState(0);
     const [highscore,setHighscore] = useState(0);
@@ -59,9 +67,11 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             }
         }
         let aiReactionTimer = 0;
+        console.log("difficulty prop:", difficulty);
         const settings = difficultySettings[difficulty];
         let aiTargetY = height / 2 - paddleHeight / 2;
         let aiError = (Math.random() * 2 - 1) * settings.accuracy;
+        
         //SpieleObjekte
         const leftPaddle = {
             x:20,
@@ -235,19 +245,19 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             };
         // Update Game
         const update = (deltaTime: number) =>{
-            if(keys.has("KeyW")) {
+            if(keys.has("KeyW") ||touchControls.current.leftUp) {
                 leftPaddle.y -= paddleSpeed * deltaTime;
             }
 
-            if (keys.has("KeyS")) {
+            if (keys.has("KeyS")||touchControls.current.leftDown) {
                 leftPaddle.y += paddleSpeed * deltaTime;
             }
               if (localMode) {
-                if (keys.has("ArrowUp")) {
+                if (keys.has("ArrowUp")|| touchControls.current.rightUp) {
                     rightPaddle.y -= paddleSpeed * deltaTime;
                 }
 
-                if (keys.has("ArrowDown")) {
+                if (keys.has("ArrowDown")||touchControls.current.rightDown) {
                     rightPaddle.y += paddleSpeed * deltaTime;
                 }
             }  else {
@@ -421,14 +431,118 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                 <span>{localMode ? "LOCAL 2P" : "VS COMPUTER"}{`[${localMode?"LOCAL":difficulty.toUpperCase()}]`}</span>
             </div>
 
-            <canvas
-                ref={canvasRef}
-                width={800}
-                height={450}
-                tabIndex={0}
-                aria-label="Pong game. Player one uses W and S. Player two uses the arrow keys."
-                className="w-full rounded border border-[#355542] outline-none focus-visible:ring-1 focus-visible:ring-[#78dba9]"
-            />
+            <div className="relative w-full overflow-hidden rounded border border-[#355542]">
+                <canvas
+                    ref={canvasRef}
+                    width={800}
+                    height={450}
+                    tabIndex={0}
+                    aria-label="Pong game"
+                    className="block w-full outline-none"
+                />
+
+                <div className="touch-controls absolute inset-0 grid grid-cols-2">
+                    {/* Player 1 */}
+                    <div className="grid grid-rows-2 place-items-center">
+                        <button
+                            type="button"
+                            aria-label="Player 1 nach oben"
+                            className="flex items-start justify-center pt-4 text-4xl
+                                    text-[#78dba9]/20 hover:text-[#78dba9]/60
+                                    active:bg-[#78dba9]/10 active:text-[#78dba9]
+                                    touch-none select-none"
+                            onPointerDown={() => {
+                                touchControls.current.leftUp = true;
+                            }}
+                            onPointerUp={() => {
+                                touchControls.current.leftUp = false;
+                            }}
+                            onPointerLeave={() => {
+                                touchControls.current.leftUp = false;
+                            }}
+                            onPointerCancel={() => {
+                                touchControls.current.leftUp = false;
+                            }}
+                        >
+                            ▲
+                        </button>
+
+                        <button
+                            type="button"
+                            aria-label="Player 1 nach unten"
+                            className="flex items-end justify-center pb-4 text-4xl
+                                    text-[#78dba9]/20 hover:text-[#78dba9]/60
+                                    active:bg-[#78dba9]/10 active:text-[#78dba9]
+                                    touch-none select-none"
+                            onPointerDown={() => {
+                                touchControls.current.leftDown = true;
+                            }}
+                            onPointerUp={() => {
+                                touchControls.current.leftDown = false;
+                            }}
+                            onPointerLeave={() => {
+                                touchControls.current.leftDown = false;
+                            }}
+                            onPointerCancel={() => {
+                                touchControls.current.leftDown = false;
+                            }}
+                        >
+                            ▼
+                        </button>
+                    </div>
+
+                    {/* Player 2 – nur im lokalen Modus */}
+                    {localMode && (
+                        <div className="grid grid-rows-2 place-items-center">
+                            <button
+                                type="button"
+                                aria-label="Player 2 nach oben"
+                                className="flex items-start justify-center pt-4 text-4xl
+                                        text-[#78dba9]/20 hover:text-[#78dba9]/60
+                                        active:bg-[#78dba9]/10 active:text-[#78dba9]
+                                        touch-none select-none"
+                                onPointerDown={() => {
+                                    touchControls.current.rightUp = true;
+                                }}
+                                onPointerUp={() => {
+                                    touchControls.current.rightUp = false;
+                                }}
+                                onPointerLeave={() => {
+                                    touchControls.current.rightUp = false;
+                                }}
+                                onPointerCancel={() => {
+                                    touchControls.current.rightUp = false;
+                                }}
+                            >
+                                ▲
+                            </button>
+
+                            <button
+                                type="button"
+                                aria-label="Player 2 nach unten"
+                                className="flex items-end justify-center pb-4 text-4xl
+                                        text-[#78dba9]/20 hover:text-[#78dba9]/60
+                                        active:bg-[#78dba9]/10 active:text-[#78dba9]
+                                        touch-none select-none"
+                                onPointerDown={() => {
+                                    touchControls.current.rightDown = true;
+                                }}
+                                onPointerUp={() => {
+                                    touchControls.current.rightDown = false;
+                                }}
+                                onPointerLeave={() => {
+                                    touchControls.current.rightDown = false;
+                                }}
+                                onPointerCancel={() => {
+                                    touchControls.current.rightDown = false;
+                                }}
+                            >
+                                ▼
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
             <div className="mt-3 flex justify-between text-xs text-[#82988a]">
                 <span>PLAYER 1: W / S</span>
                 <span>{localMode ? "PLAYER 2: ↑ / ↓" : "OPPONENT: CPU"}</span>

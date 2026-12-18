@@ -283,7 +283,9 @@ const commands: Record<string,TerminalCommand> = {
             ];
         }
 
-        const difficulty: Difficulty = (mode as Difficulty | undefined) ?? "normal";
+        const difficulty: Difficulty = localMode
+        ? "normal"
+        : (mode as Difficulty | undefined) ?? "normal";
 
         context.startGame(
             <Pong localMode = {localMode}
