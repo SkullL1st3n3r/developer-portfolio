@@ -8,6 +8,7 @@ type PongProps = {
     onExit : () => void
 };
 export default function Pong({localMode,difficulty, onExit}: PongProps) {
+    const restartGameRef = useRef<() => void>(() => {});
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const inputRefs =  useRef<(HTMLInputElement|null)[]>([]);
 
@@ -18,6 +19,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
     rightDown: false
     });
 
+    const [isGameOver, setIsGameOver] = useState(false);
     const [initials,setInitials] = useState(["","",""]);
     const [sessionMatch, setSessionMatch] = useState(0);
     const [highscore,setHighscore] = useState(0);
@@ -92,7 +94,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             if(finishingGame) return;
             finishingGame = true;
             gameRunning = false;
-
+            setIsGameOver(true);
             totalscore = leftscore - rightscore;
 
             const newHighscore = highscore + totalscore;
@@ -112,6 +114,17 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
         }
         const keys = new Set<string>();
 
+        const restartGame = () => {
+            if(!gameRunning){
+                    gameRunning = true;
+                    setIsGameOver(false);
+                    setSessionMatch(prev => prev+1);
+                    leftscore = 0;
+                    rightscore = 0;
+                }
+        }
+        restartGameRef.current = restartGame;
+
         const handleKeyDown = (event:KeyboardEvent) => {
             if(
                 ["KeyW","KeyS","ArrowUp","ArrowDown"].includes(event.code)
@@ -119,12 +132,8 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                 event.preventDefault();
                 keys.add(event.code);
             }else if (event.code ==="Space"){
-                if(!gameRunning){
-                    gameRunning = true;
-                    setSessionMatch(prev => prev+1);
-                    leftscore = 0;
-                    rightscore = 0;
-                }
+                event.preventDefault();
+                restartGame();
             }else if (event.code === "Escape"){
                         event.preventDefault();
                         onExit();
@@ -212,8 +221,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                          endtext = "Player 1 won!!!";
                     }
                 }
-                endtext += "\n Play again ? press 'space' if so!"
-                ctx.fillText(endtext,width *0.5,height *0.5);
+                ctx.fillText(endtext, width * 0.5, height * 0.5);
             }
         };
         //AiError
@@ -542,6 +550,17 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                         </div>
                     )}
                 </div>
+                {isGameOver && (
+                        <button
+                            type="button"
+                            onClick={() => restartGameRef.current()}
+                            className="absolute inset-0 z-20 flex items-end justify-center
+                                    text-[#78dba9] text-xl font-mono
+                                    bg-[#050a07]/30 touch-manipulation"
+                        >
+                            TAP TO CONTINUE
+                        </button>
+                    )}
             </div>
             <div className="mt-3 flex justify-between text-xs text-[#82988a]">
                 <span>PLAYER 1: W / S</span>

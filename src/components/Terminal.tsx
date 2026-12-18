@@ -230,7 +230,8 @@ export default function Terminal() {
 
           <button 
                   aria-label="Close" 
-                  onClick={() =>{ setIsClosed(true)
+                  onClick={() =>{ setIsClosed(true);
+                                  setActiveGame(null);
                                  setHistory([]);
                                  setCommandHistory([]);
                                  setHistoryIndex(-1);
