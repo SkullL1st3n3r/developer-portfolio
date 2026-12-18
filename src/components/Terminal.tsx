@@ -72,7 +72,6 @@ export default function Terminal() {
         const target = event.target as HTMLElement;
 
         if (
-            target instanceof HTMLInputElement ||
             target instanceof HTMLTextAreaElement ||
             target instanceof HTMLSelectElement
         ) {
@@ -177,10 +176,15 @@ export default function Terminal() {
                   const target = event.target as HTMLElement;
 
                   if (
-                      target instanceof HTMLInputElement ||
                       target instanceof HTMLTextAreaElement ||
                       target instanceof HTMLSelectElement ||
                       target instanceof HTMLButtonElement
+                  ) {
+                      return;
+                  }
+                  if (
+                      target instanceof HTMLInputElement &&
+                      target !== inputRef.current
                   ) {
                       return;
                   }
