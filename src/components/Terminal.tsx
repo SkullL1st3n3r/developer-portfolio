@@ -108,7 +108,14 @@ export default function Terminal() {
           triggerInputAnimation();
         }
     }
-
+    function close(){
+      setIsClosed(true);
+      setActiveGame(null);
+      setHistory([]);
+      setCommandHistory([]);
+      setHistoryIndex(-1);
+      setInput("");
+    }
     function triggerInputAnimation() {
     setInputAnimation(false);
 
@@ -230,12 +237,7 @@ export default function Terminal() {
 
           <button 
                   aria-label="Close" 
-                  onClick={() =>{ setIsClosed(true);
-                                  setActiveGame(null);
-                                 setHistory([]);
-                                 setCommandHistory([]);
-                                 setHistoryIndex(-1);
-                                 setInput("");}
+                  onClick={() =>{ close()}
                   }
                   className="text-[#82988a] hover:text-red-400"
                   >
