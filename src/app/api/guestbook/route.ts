@@ -1,10 +1,18 @@
 import { getGuestbookEntries,addGuestbookEntry } from "@/lib/api/guestbook-service";
 import {validateGuestbookEntry} from "@/lib/api/validators";
+import { censorProfanity } from "../profanity-filter";
 
 export async function GET() {
     const entries = getGuestbookEntries();
 
-    return Response.json(entries);
+     const censoredEntries = entries.map(entry => ({
+        ...entry,
+        name: censorProfanity(entry.name),
+        message: censorProfanity(entry.message),
+    }));
+
+
+    return Response.json(censoredEntries);
 }
 
 export async function POST(request: Request){
