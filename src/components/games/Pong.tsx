@@ -8,6 +8,7 @@ type PongProps = {
     onExit : () => void
 };
 export default function Pong({localMode,difficulty, onExit}: PongProps) {
+    const startGameRef = useRef<() => void>(() => {});
     const restartGameRef = useRef<() => void>(() => {});
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const inputRefs =  useRef<(HTMLInputElement|null)[]>([]);
@@ -19,6 +20,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
     rightDown: false
     });
 
+    const [hasStarted, setHasStarted] = useState(false);
     const [isGameOver, setIsGameOver] = useState(false);
     const [initials,setInitials] = useState(["","",""]);
     const [sessionMatch, setSessionMatch] = useState(0);
@@ -39,6 +41,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
         const height = canvas.height;
 
         //Spielekonstanten
+        const speedIncrease = 1.05;
         const paddleWidth = 8;
         const paddleHeight = 70;
         const paddleSpeed = 360;
@@ -68,6 +71,20 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                 accuracy: 65
             }
         }
+        const startGame = () => {
+            setHasStarted(true);
+            gameRunning = true;
+        }
+        startGameRef.current = startGame;
+        const resetBall =(direction : number)=>{
+            const speed = 300;
+            const angle = (Math.random()* 50-25)*(Math.PI / 180);
+            ball.x = width / 2;
+            ball.y = height / 2;
+            ball.vx = Math.cos(angle) * speed * direction;
+            ball.vy = Math.sin(angle) * speed;
+
+        }
         let aiReactionTimer = 0;
         console.log("difficulty prop:", difficulty);
         const settings = difficultySettings[difficulty];
@@ -87,9 +104,10 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
         const ball = {
             x: width / 2,
             y: height / 2,
-            vx: 260,
-            vy: 160,
+            vx: 0,
+            vy: 0,
         };
+        resetBall(Math.random() < 0.5 ? -1 : 1);
         const finishGame = async () => {
             if(finishingGame) return;
             finishingGame = true;
@@ -330,6 +348,9 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                                 (ball.y -(leftPaddle.y + paddleHeight/2))/
                                 (paddleHeight/2);
                     ball.vy = impact *350;
+                    // Ball beschleunigen
+                    ball.vx *= speedIncrease;
+                    ball.vy *= speedIncrease;
                 }
 
             //kollision mit rechtem Schläger
@@ -347,6 +368,9 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                                 (ball.y -(rightPaddle.y + paddleHeight/2))/
                                 (paddleHeight/2);
                     ball.vy = impact *350;
+                    // Ball beschleunigen
+                    ball.vx *= speedIncrease;
+                    ball.vy *= speedIncrease;
                 }
             // Ball hat das Spielfeld verlassen: neue Runde
             if (ball.x < -ballRadius ) {
@@ -354,10 +378,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                 if(rightscore>=5){
                     finishGame();
                 }
-                ball.x = width / 2;
-                ball.y = height / 2;
-                ball.vx = 260;
-                ball.vy = 160;
+                resetBall(1);
                 resetAiError();
             }
             else if ( ball.x > width + ballRadius){
@@ -365,13 +386,9 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                 if(leftscore >= 5){
                     finishGame();
                 }
-                ball.x = width / 2;
-                ball.y = height / 2;
-                ball.vx = -260;
-                ball.vy = 160;
+                resetBall(-1);
                 resetAiError();
             }
-            
         };
         const gameLoop = (time:number) =>{
             const deltaTime = previousTime
@@ -380,7 +397,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
 
                  previousTime = time;
 
-                 if(gameRunning){
+                 if(gameRunning&&hasStarted){
                  update(deltaTime);
                  }
 
@@ -396,7 +413,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             window.removeEventListener("keyup", handleKeyUp);
         };
 
-    },[localMode,sessionMatch]);
+    },[localMode,sessionMatch,hasStarted]);
     return(<div>{sessionMatch ===0 &&(<div className="flex gap-2 justify-center">
                                     {initials.map((letter, index) => (
                                         <input
@@ -446,9 +463,20 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                     height={450}
                     tabIndex={0}
                     aria-label="Pong game"
-                    className="block w-full outline-none"
+                    className="block w-full h-auto outline-none"
                 />
-
+                {!hasStarted && !isGameOver && (
+                    <button
+                        type="button"
+                        onClick={()=>startGameRef.current()}
+                        className="absolute inset-0 z-20 flex items-center justify-center
+                                text-[#78dba9] text-2xl font-mono
+                                bg-[#050a07]/80 hover:bg-[#050a07]/60
+                                touch-manipulation"
+                    >
+                        ▶ START GAME
+                    </button>
+                )}
                 <div className="touch-controls absolute inset-0 grid grid-cols-2">
                     {/* Player 1 */}
                     <div className="grid grid-rows-2 place-items-center">

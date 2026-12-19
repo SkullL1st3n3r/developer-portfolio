@@ -253,8 +253,14 @@ export default function Terminal() {
                        }`}
     >
       {activeGame ? (
-    activeGame
-    ) : (
+    <div className={
+        isMaximized
+            ? "mx-auto w-[min(100%,calc((100dvh-300px)*16/9))]"
+            : "mx-auto w-full max-w-[480px]"
+    }>
+        {activeGame}
+    </div>
+  ) : (
     <>
         <p className="mb-2 text-[#78dba9]">
           Welcome to Konrad Koprek's System.
