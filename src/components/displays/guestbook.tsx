@@ -47,13 +47,18 @@ export default function Guestbook({mode}:GuestbookProps) {
         }
     }
     function formatDate(date: string) {
-        return new Date(date.replace(" ", "T") + "Z").toLocaleString("de-DE", {
+        const parts = new Intl.DateTimeFormat("de-DE", {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
             hour: "2-digit",
             minute: "2-digit"
-            });
+        }).formatToParts(new Date(date.replace(" ", "T") + "Z"));
+
+        const get = (type: string) =>
+            parts.find(p => p.type === type)?.value ?? "";
+
+        return `${get("day")}.${get("month")}. ${get("year")}, ${get("hour")}:${get("minute")}`;
     }
     useEffect(()=>{
         async function loadEntries() {
