@@ -46,3 +46,13 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# data
+/data/*
+
+#stuff
+/stuff/*
+
+#important shit
+/requests.http
+/admin.http

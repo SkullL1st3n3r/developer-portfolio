@@ -37,3 +37,4 @@ export async function POST(request: Request){
         data: result
     },{status:201});
 }
+
