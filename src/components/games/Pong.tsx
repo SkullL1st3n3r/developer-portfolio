@@ -35,7 +35,6 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
         const ctx = canvas?.getContext("2d");
 
         if(!canvas||!ctx) {
-            console.log("missing:",canvas,ctx)
             return;}
         const width = canvas.width;
         const height = canvas.height;
