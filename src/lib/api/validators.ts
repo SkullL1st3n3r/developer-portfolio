@@ -1,5 +1,20 @@
 import type { PongHighscore, NewGuestbookEntry } from "./types";
 import { games } from "../games";
+
+function hasExactKeys(
+    value: object,
+    expectedKeys: readonly string[]
+): boolean {
+    const keys = Object.keys(value);
+
+    return (
+        keys.length === expectedKeys.length &&
+        expectedKeys.every(key =>
+            Object.prototype.hasOwnProperty.call(value, key)
+        )
+    );
+}
+
 export function isPongHighscore(
     value:unknown
 ):value is PongHighscore{
@@ -7,6 +22,11 @@ export function isPongHighscore(
     if(typeof value !== "object" || value === null){
         return false;
     }
+
+    if (!hasExactKeys(value, ["player", "score"])) {
+        return false;
+    }
+
 
     if(!("player" in value)||!("score" in value)){
         return false;
@@ -16,13 +36,24 @@ export function isPongHighscore(
         typeof value.player === "string" &&
         /^[A-Z]{3}$/.test(value.player)&&
         typeof value.score === "number" &&
-        Number.isInteger(value.score)
+        Number.isInteger(value.score) &&
+        value.score >= 0 &&
+        value.score <= 99
     );
 }
+
 export function validateGuestbookEntry(
     value:unknown
 ):value is NewGuestbookEntry{
     if(typeof value !== "object" || value === null){
+        return false;
+    }
+
+    if (!hasExactKeys(value, [
+        "name",
+        "message",
+        "favorite_game"
+    ])) {
         return false;
     }
 
