@@ -22,6 +22,7 @@ export async function POST(request: Request) {
     const rateLimit = checkRateLimit(request, {
         limit: 5,
         windowMs: 10 * 60 * 1000,
+        scope: "guestbook"
     });
 
     if (!rateLimit.allowed) {

@@ -25,6 +25,15 @@ export function processHighscore(
     return getHighscores();
 }
 
+export function deleteHighscore(player: string):boolean {
+    const result = db.prepare(`
+        DELETE FROM highscores
+        WHERE player = ?
+        `).run(player);
+
+        return result.changes >0;
+}
+
 export function getHighscores() {
     return db.prepare(`
         SELECT player, score FROM highscores

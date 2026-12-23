@@ -1,6 +1,7 @@
 type RateLimitOptions = {
     limit: number;
     windowMs:number;
+    scope:string;
 };
 
 type RateLimitResult = {
@@ -25,7 +26,6 @@ function getClientIp(request: Request):string {
         return cloudflareIp;
     }
 
-    // Lokale Entwicklung: alle Anfragen teilen sich einen Zähler.
     if (process.env.NODE_ENV !== "production") {
         return "development";
     }
@@ -61,11 +61,12 @@ export function checkRateLimit(
 ): RateLimitResult {
     const now = Date.now();
     const ip = getClientIp(request);
-    const key = `${ip}`;
+    const key = `${options.scope}:${ip}`;
 
     cleanupExpiredEntries(now);
 
     let entry = requests.get(key);
+
 
     if (!entry || entry.resetAt <= now) {
         entry = {
@@ -87,6 +88,7 @@ export function checkRateLimit(
     }
 
     entry.count++;
+
 
     return {
         allowed: true,

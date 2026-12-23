@@ -1,6 +1,7 @@
 import {isPongHighscore} from "@/lib/api/validators";
 import {getHighscores, processHighscore } from "@/lib/api/highscore-service";
 import { readBoundedJson } from "@/lib/api/read-json";
+import { checkRateLimit } from "@/lib/api/rate-limit";
 
 export async function GET(){
     const highscores = getHighscores();
@@ -9,6 +10,24 @@ export async function GET(){
 }
 
 export async function POST(request: Request) {
+
+    const rateLimit = checkRateLimit(request, {
+        limit: 10,
+        windowMs: 60 * 1000,
+        scope:"highscores"
+    });
+
+    if (!rateLimit.allowed) {
+        return Response.json(
+                { error: "Too many requests. Please try again later." },
+                {
+                    status: 429,
+                    headers: {
+                        "Retry-After": String(rateLimit.retryAfter),
+                    },
+                }
+            );
+    }
     const parsed = await readBoundedJson(request, 1024);
     if (!parsed.success) {
         return Response.json(
