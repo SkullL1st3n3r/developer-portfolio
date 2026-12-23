@@ -23,18 +23,25 @@ export function isPongHighscore(
         return false;
     }
 
-    if (!hasExactKeys(value, ["player", "score"])) {
+    if (!hasExactKeys(value, ["player", "difficulty", "score"])) {
         return false;
     }
 
 
-    if(!("player" in value)||!("score" in value)){
+    if(!("player" in value)||!("score" in value)||!("difficulty" in value)){
         return false;
     }
 
     return (
         typeof value.player === "string" &&
         /^[A-Z]{3}$/.test(value.player)&&
+
+        (
+            value.difficulty === "easy" ||
+            value.difficulty === "normal" ||
+            value.difficulty === "hard"
+        ) &&
+
         typeof value.score === "number" &&
         Number.isInteger(value.score) &&
         value.score >= 0 &&

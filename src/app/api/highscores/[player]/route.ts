@@ -1,12 +1,20 @@
 import { isAdminRequest } from "@/lib/api/admin-auth";
 import { deleteHighscore } from "@/lib/api/highscore-service";
-import { error } from "console";
+import { Difficulty } from "@/lib/api/types";
 
 type RouteContext = {
     params : Promise<{
         player:string;
     }>;
 };
+
+function isDifficulty(value: string | null): value is Difficulty {
+    return (
+        value === "easy" ||
+        value === "normal" ||
+        value === "hard"
+    );
+}
 
 export async function DELETE(
     request: Request,
@@ -28,7 +36,17 @@ export async function DELETE(
         );
     }
 
-    const deleted = deleteHighscore(player);
+    const difficulty = new URL(request.url)
+    .searchParams.get("difficulty");
+
+    if (!isDifficulty(difficulty)) {
+        return Response.json(
+            { error: "Invalid difficulty" },
+            { status: 400 }
+        );
+    }
+
+    const deleted = deleteHighscore(player, difficulty);
 
     if(!deleted) {
         return Response.json(
@@ -40,5 +58,6 @@ export async function DELETE(
     return Response.json({
         deleted:true,
         player,
+        difficulty,
     });
 }

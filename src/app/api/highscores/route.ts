@@ -3,10 +3,22 @@ import {getHighscores, processHighscore } from "@/lib/api/highscore-service";
 import { readBoundedJson } from "@/lib/api/read-json";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 
-export async function GET(){
-    const highscores = getHighscores();
+export async function GET(request: Request){
+    const difficulty = new URL(request.url).searchParams.get("difficulty");
 
-        return Response.json(highscores);
+    if (
+        difficulty !== "easy" &&
+        difficulty !== "normal" &&
+        difficulty !== "hard"
+    ) {
+        return Response.json(
+            { error: "Invalid difficulty" },
+            { status: 400 }
+        );
+    }
+    const highscores = getHighscores(difficulty);
+
+    return Response.json(highscores);
 }
 
 export async function POST(request: Request) {
@@ -28,7 +40,9 @@ export async function POST(request: Request) {
                 }
             );
     }
+
     const parsed = await readBoundedJson(request, 1024);
+    
     if (!parsed.success) {
         return Response.json(
             { error: parsed.error },

@@ -85,7 +85,6 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
 
         }
         let aiReactionTimer = 0;
-        console.log("difficulty prop:", difficulty);
         const settings = difficultySettings[difficulty];
         let aiTargetY = height / 2 - paddleHeight / 2;
         let aiError = (Math.random() * 2 - 1) * settings.accuracy;
@@ -116,16 +115,17 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
 
             const newHighscore = highscore + totalscore;
             setHighscore(prev => newHighscore);
-            console.log("highscore:",newHighscore);
             localStorage.setItem("pongScore",String(totalscore));
-            try{
-                await submitHighscore({
-                    player: initials.join(""),
-                    score: newHighscore
-                });
-            } catch(error){
-                console.error("Highscore-Übertragung fehlgeschlagen:", error);
-            }
+            if(!localMode && newHighscore >= 0) {
+                try{
+                    await submitHighscore({
+                        player: initials.join(""),
+                        difficulty,
+                        score: newHighscore
+                    });
+                } catch(error){
+                    console.error("Highscore-Übertragung fehlgeschlagen:", error);
+                }}
 
             finishingGame = false;
         }

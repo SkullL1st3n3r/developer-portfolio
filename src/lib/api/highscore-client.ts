@@ -1,7 +1,7 @@
-import { PongHighscore } from "./types";
+import { PongHighscore, Difficulty } from "./types";
 
-export async function getHighscores(): Promise<PongHighscore[]> {
-    const response = await fetch("/api/highscores");
+export async function getHighscores(difficulty: Difficulty): Promise<PongHighscore[]> {
+    const response = await fetch(`/api/highscores?difficulty=${encodeURIComponent(difficulty)}`);
 
     if (!response.ok) {
         throw new Error("Highscores konnten nicht geladen werden.");
