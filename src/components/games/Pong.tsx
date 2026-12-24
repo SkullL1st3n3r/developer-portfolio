@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useRef, useState } from "react";
 import type {Difficulty} from "../../lib/terminal/types"
-import { submitHighscore } from "@/lib/api/highscore-client";
+import { submitHighscore,createHighscoreSession } from "@/lib/api/highscore-client";
 type PongProps = {
     localMode: boolean;
     difficulty:Difficulty;
@@ -12,6 +12,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
     const restartGameRef = useRef<() => void>(() => {});
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const inputRefs =  useRef<(HTMLInputElement|null)[]>([]);
+    const sessionRequestInProgress = useRef(false);
 
     const touchControls = useRef({
     leftUp: false,
@@ -25,11 +26,45 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
     const [initials,setInitials] = useState(["","",""]);
     const [sessionMatch, setSessionMatch] = useState(0);
     const [highscore,setHighscore] = useState(0);
+    const [sessionId, setSessionId] = useState<string | null>(null);
+    const [sessionError, setSessionError] = useState("");
+
     useEffect(() => {
-    if (sessionMatch === 0) {
-        inputRefs.current[0]?.focus();
+        if (sessionMatch === 0) {
+            inputRefs.current[0]?.focus();
+        }
+    }, [sessionMatch]);
+
+    const handleInitialsSubmit = async () => {
+    const player = initials.join("");
+
+    if (!/^[A-Z]{3}$/.test(player)) return;
+    if (sessionRequestInProgress.current) return;
+
+    sessionRequestInProgress.current = true;
+    setSessionError("");
+
+    try {
+        if (!localMode) {
+            const newSessionId = await createHighscoreSession(
+                player,
+                difficulty
+            );
+
+            setSessionId(newSessionId);
+        }
+
+        setSessionMatch(prev => prev + 1);
+    } catch (error) {
+        console.error("Spielsession konnte nicht erstellt werden:", error);
+        setSessionError(
+            "Spielsession konnte nicht erstellt werden. Bitte erneut versuchen."
+        );
+    } finally {
+        sessionRequestInProgress.current = false;
     }
-}, [sessionMatch]);
+    };
+
     useEffect(()=>{
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext("2d");
@@ -116,16 +151,21 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             const newHighscore = highscore + totalscore;
             setHighscore(prev => newHighscore);
             localStorage.setItem("pongScore",String(totalscore));
-            if(!localMode && newHighscore >= 0) {
+            if(!localMode && newHighscore >= 0&&sessionId) {
                 try{
                     await submitHighscore({
                         player: initials.join(""),
                         difficulty,
                         score: newHighscore
-                    });
+                    },
+                sessionId);
                 } catch(error){
                     console.error("Highscore-Übertragung fehlgeschlagen:", error);
-                }}
+                }
+            }
+            else if (!localMode && newHighscore >= 0) {
+                console.error("Highscore kann ohne gültige Session nicht übertragen werden.");
+            }
 
             finishingGame = false;
         }
@@ -307,11 +347,10 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                     }
 
                     const difference = aiTargetY - rightPaddle.y;
-                    const aiSpeed = 250;
 
                     rightPaddle.y +=
                         Math.sign(difference) *
-                        Math.min(Math.abs(difference), aiSpeed * deltaTime);
+                        Math.min(Math.abs(difference), settings.aiSpeed * deltaTime);
                 }
             //DO NOT Escape canvas
             leftPaddle.y = Math.max(0,Math.min(height-paddleHeight,leftPaddle.y));
@@ -412,8 +451,8 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
             window.removeEventListener("keyup", handleKeyUp);
         };
 
-    },[localMode,sessionMatch,hasStarted]);
-    return(<div>{sessionMatch ===0 &&(<div className="flex gap-2 justify-center">
+    },[localMode,sessionMatch,hasStarted,sessionId,difficulty]);
+    return(<div>{sessionMatch ===0 &&(<><div className="flex gap-2 justify-center">
                                     {initials.map((letter, index) => (
                                         <input
                                             key={index}
@@ -424,9 +463,28 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                                             maxLength={1}
                                             value={letter}
                                             onKeyDown={(e) => {
-                                                            if (e.key === "Enter" && initials.join("").length === 3) {
-                                                                setSessionMatch(prev => prev+1);
+                                                            if (e.key === "Enter") {
+                                                                void handleInitialsSubmit();
                                                             }
+                                                            if (e.key === "Backspace") {
+                                                            e.preventDefault();
+
+                                                            if (initials[index]) {
+                                                                setInitials(prev => {
+                                                                    const updated = [...prev];
+                                                                    updated[index] = "";
+                                                                    return updated;
+                                                                });
+                                                            } else if (index > 0) {
+                                                                setInitials(prev => {
+                                                                    const updated = [...prev];
+                                                                    updated[index - 1] = "";
+                                                                    return updated;
+                                                                });
+
+                                                                inputRefs.current[index - 1]?.focus();
+                                                            }
+                                                        }
                                                         }}
                                             onChange={(e) => {
                                                 const value = e.target.value
@@ -446,7 +504,17 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                                                     focus:outline-none focus:animate-pulse focus:shadow-[0_0_12px_#78DBA9]"
                                         />
                                     ))}
-                                </div>)}
+                                </div>
+                                {sessionError && (
+            <p
+                role="alert"
+                className="mt-3 text-center text-sm text-red-400"
+            >
+                {sessionError}
+            </p>
+        )}
+        </>
+        )}
         {sessionMatch >0 &&(
         <div className="my-4 rounded-lg border border-[#263c2e] bg-[#141c16] p-4">
             <div className="mb-3 flex justify-between text-[#78dba9]">
@@ -587,7 +655,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                                     text-[#78dba9] text-xl font-mono
                                     bg-[#050a07]/30 touch-manipulation"
                         >
-                            TAP TO CONTINUE
+                            TAP/SPACE TO CONTINUE
                         </button>
                     )}
             </div>

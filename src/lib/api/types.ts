@@ -18,3 +18,11 @@ export type PongHighscore = {
     difficulty: Difficulty;
     score: number;
 };
+
+export type PongSession = {
+    id: string;
+    player: string;
+    difficulty: Difficulty;
+    createdAt: number;
+    submissions: number;
+};
