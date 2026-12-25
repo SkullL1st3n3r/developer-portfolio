@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Pong from "@/components/games/Pong";
+import Breakout from "@/components/games/Breakout";
 import Guestbook from "@/components/displays/guestbook";
 import HighscoreBoard from "@/components/displays/highscoreBoard";
 import HireMe from "@/components/displays/HireMe";
@@ -32,6 +33,7 @@ const commands: Record<string,TerminalCommand> = {
         " pong              - Play against CPU",
         " pong <difficulty> - Available: easy, normal, hard",
         " pong l            - Local 2-player mode",
+        " breakout          - Play Breakout",
         "\n",
         "SYSTEM",
         "----------------------------------------",
@@ -295,6 +297,13 @@ const commands: Record<string,TerminalCommand> = {
         return null;
 
     },
+    breakout: (args, context) => {
+        context.startGame(
+            <Breakout onExit={context.exitGame}></Breakout>
+        );
+
+        return null;
+    },
     clear: (_args, context) => {
         context.clear();
         return null;
@@ -353,6 +362,9 @@ export function executeCommand(
     context: TerminalContext
     ): React.ReactNode[] | null {
     const [commandName, ...args] = commandLine.trim().split(/\s+/);
+    console.log("Command input:", JSON.stringify(commandLine));
+    console.log("Command name:", JSON.stringify(commandName));
+    console.log("Available:", Object.keys(commands));
     const command = commands[commandName.toLowerCase()];
 
     if (!command) {
