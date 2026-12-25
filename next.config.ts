@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           {
-          key: "Content-Security-Policy-Report-Only",
+          key: "Content-Security-Policy",
           value: csp.join("; "),
           },
           {
