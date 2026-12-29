@@ -1,6 +1,5 @@
-import type { PongHighscore, NewGuestbookEntry } from "./types";
+import type { PongHighscore,BreakoutHighscore, NewGuestbookEntry, Difficulty } from "./types";
 import { games } from "../games";
-import { Difficulty } from "./types";
 function hasExactKeys(
     value: object,
     expectedKeys: readonly string[]
@@ -46,6 +45,31 @@ export function isPongHighscore(
         Number.isInteger(value.score) &&
         value.score >= 0 &&
         value.score <= 99
+    );
+}
+
+export function isBreakoutHighscore(
+    value: unknown
+): value is BreakoutHighscore {
+    if (typeof value !== "object" || value === null) {
+        return false;
+    }
+
+    if (!hasExactKeys(value, ["player", "score"])) {
+        return false;
+    }
+
+    if (!("player" in value) || !("score" in value)) {
+        return false;
+    }
+
+    return (
+        typeof value.player === "string" &&
+        /^[A-Z]{3}$/.test(value.player) &&
+        typeof value.score === "number" &&
+        Number.isInteger(value.score) &&
+        value.score >= 0 &&
+        value.score <= 10000
     );
 }
 
@@ -104,6 +128,29 @@ export function isSessionRequest(
     );
 
 }
+
+export function isBreakoutSessionRequest(
+    value: unknown
+): value is { game: "breakout"; player: string } {
+    if (typeof value !== "object" || value === null) {
+        return false;
+    }
+
+    if (!hasExactKeys(value, ["game", "player"])) {
+        return false;
+    }
+
+    if (!("game" in value) || !("player" in value)) {
+        return false;
+    }
+
+    return (
+        value.game === "breakout" &&
+        typeof value.player === "string" &&
+        /^[A-Z]{3}$/.test(value.player)
+    );
+}
+
 export function isHighscoreSubmission(
     value: unknown
 ): value is { highscore: PongHighscore; sessionId: string } {
@@ -121,6 +168,37 @@ export function isHighscoreSubmission(
 
     return (
         isPongHighscore(value.highscore) &&
+        typeof value.sessionId === "string" &&
+        /^[a-f0-9]{64}$/.test(value.sessionId)
+    );
+}
+
+export function isBreakoutHighscoreSubmission(
+    value: unknown
+): value is {
+    game: "breakout";
+    highscore: BreakoutHighscore;
+    sessionId: string;
+} {
+    if (typeof value !== "object" || value === null) {
+        return false;
+    }
+
+    if (!hasExactKeys(value, ["game", "highscore", "sessionId"])) {
+        return false;
+    }
+
+    if (
+        !("game" in value) ||
+        !("highscore" in value) ||
+        !("sessionId" in value)
+    ) {
+        return false;
+    }
+
+    return (
+        value.game === "breakout" &&
+        isBreakoutHighscore(value.highscore) &&
         typeof value.sessionId === "string" &&
         /^[a-f0-9]{64}$/.test(value.sessionId)
     );

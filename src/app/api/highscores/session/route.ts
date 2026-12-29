@@ -1,7 +1,9 @@
 import { createPongSession } from "@/lib/api/pong-session";
+import { createBreakoutSession } from "@/lib/api/breakout-session";
 import { readBoundedJson } from "@/lib/api/read-json";
 import { checkRateLimit } from "@/lib/api/rate-limit";
-import { isSessionRequest } from "@/lib/api/validators";
+import { isSessionRequest,
+         isBreakoutSessionRequest } from "@/lib/api/validators";
 
 export async function POST(request: Request) {
     const rateLimit = checkRateLimit(request, {
@@ -30,20 +32,30 @@ export async function POST(request: Request) {
             { status: parsed.status }
         );
     }
+    //Breakout
+    if(isBreakoutSessionRequest(parsed.data)) {
+        const session = createBreakoutSession(parsed.data.player);
 
-    if (!isSessionRequest(parsed.data)) {
-        return Response.json(
+        return Response.json({
+            sessionId: session.id
+        });
+    }
+    //Pong
+    if (isSessionRequest(parsed.data)) {
+        const session = createPongSession(
+            parsed.data.player,
+            parsed.data.difficulty
+        );
+
+        return Response.json({
+            sessionId: session.id
+        });
+    }
+
+    
+
+    return Response.json(
             { error: "Invalid session data" },
             { status: 400 }
         );
-    }
-
-    const session = createPongSession(
-        parsed.data.player,
-        parsed.data.difficulty
-    );
-
-    return Response.json({
-        sessionId: session.id
-    });
 }

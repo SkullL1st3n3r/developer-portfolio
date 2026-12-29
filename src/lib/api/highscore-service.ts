@@ -1,4 +1,4 @@
-import type { PongHighscore, Difficulty } from "./types";
+import type { PongHighscore, Difficulty, BreakoutHighscore } from "./types";
 import db from "../db";
 
 export function processHighscore(
@@ -51,4 +51,36 @@ export function getHighscores(
         WHERE difficulty = ?
         ORDER BY score DESC
         `).all(difficulty) as PongHighscore[];
+}
+
+export function processBreakoutHighscore(
+    highscore: BreakoutHighscore
+): BreakoutHighscore[] {
+    const existing = db.prepare(`
+        SELECT score FROM breakout_highscores
+        WHERE player = ?
+    `).get(highscore.player) as { score: number } | undefined;
+
+    if (!existing) {
+        db.prepare(`
+            INSERT INTO breakout_highscores (player, score)
+            VALUES (?, ?)
+        `).run(highscore.player, highscore.score);
+    } else if (highscore.score > existing.score) {
+        db.prepare(`
+            UPDATE breakout_highscores
+            SET score = ?
+            WHERE player = ?
+        `).run(highscore.score, highscore.player);
+    }
+
+    return getBreakoutHighscores();
+}
+
+export function getBreakoutHighscores(): BreakoutHighscore[] {
+    return db.prepare(`
+        SELECT player, score
+        FROM breakout_highscores
+        ORDER BY score DESC
+    `).all() as BreakoutHighscore[];
 }

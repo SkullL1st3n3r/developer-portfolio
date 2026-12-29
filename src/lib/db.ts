@@ -15,6 +15,14 @@ db.exec(`
     );
 `);
 
+db.exec(`
+    CREATE TABLE IF NOT EXISTS breakout_highscores (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        player TEXT NOT NULL UNIQUE,
+        score INTEGER NOT NULL CHECK (score >= 0)
+    );
+`);
+
 const columns = db.prepare(`
     PRAGMA table_info(highscores)
 `).all() as { name: string }[];

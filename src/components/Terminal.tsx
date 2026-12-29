@@ -143,14 +143,7 @@ export default function Terminal() {
       <>
       {isClosed ? (
             <button
-                onPointerUp={(event) => {
-                    if (event.pointerType === "touch") {
-                        openTerminal();
-                    }
-                }}
-                onDoubleClick={() => {
-                    openTerminal();
-                }}
+                onClick={openTerminal}
                 aria-label="Open Terminal"
                 className="group flex flex-col items-center gap-2 rounded-lg p-3 transition-colors hover:bg-[#263c2e]"
             >

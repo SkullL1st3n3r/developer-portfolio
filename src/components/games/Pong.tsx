@@ -598,11 +598,12 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
 
                     {/* Player 2 – nur im lokalen Modus */}
                     {localMode && (
-                        <div className="grid grid-rows-2 place-items-center">
+                        <div className="grid grid-rows-2 place-items-center pointer-events-none">
                             <button
                                 type="button"
                                 aria-label="Player 2 nach oben"
                                 className="flex items-start justify-center pt-4 text-4xl
+                                        w-full h-full pointer-events-auto
                                         text-[#78dba9]/20 hover:text-[#78dba9]/60
                                         active:bg-[#78dba9]/10 active:text-[#78dba9]
                                         touch-none select-none"
@@ -626,6 +627,7 @@ export default function Pong({localMode,difficulty, onExit}: PongProps) {
                                 type="button"
                                 aria-label="Player 2 nach unten"
                                 className="flex items-end justify-center pb-4 text-4xl
+                                        w-full h-full pointer-events-auto
                                         text-[#78dba9]/20 hover:text-[#78dba9]/60
                                         active:bg-[#78dba9]/10 active:text-[#78dba9]
                                         touch-none select-none"

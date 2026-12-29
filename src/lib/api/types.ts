@@ -1,3 +1,4 @@
+//Guestbook
 export type GuestbookEntry = {
     id:number;
     name:string;
@@ -10,7 +11,7 @@ export type NewGuestbookEntry = {
     message: string;
     favorite_game: string | null;
 };
-
+//Pong
 export type Difficulty = "easy" | "normal" | "hard";
 
 export type PongHighscore = {
@@ -23,6 +24,18 @@ export type PongSession = {
     id: string;
     player: string;
     difficulty: Difficulty;
+    createdAt: number;
+    submissions: number;
+};
+//Breakout
+export type BreakoutHighscore = {
+    player: string;
+    score: number;
+};
+
+export type BreakoutSession = {
+    id: string;
+    player: string;
     createdAt: number;
     submissions: number;
 };
